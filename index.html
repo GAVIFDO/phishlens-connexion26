@@ -1,0 +1,435 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>PhishLens | SOC Phishing Detection Console</title>
+  <link rel="stylesheet" href="styles/main.css">
+  <link rel="stylesheet" href="styles/components.css">
+</head>
+<body>
+  <div class="app-shell">
+    <header class="topbar">
+      <div class="brand-group">
+        <div class="brand-mark" aria-hidden="true">
+          <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"></path>
+            <circle cx="12" cy="11" r="3"></circle>
+          </svg>
+        </div>
+        <div>
+          <div class="brand-title-row">
+            <h1 class="brand-title">PhishLens</h1>
+            <span class="brand-poc-tag">SOC Console</span>
+          </div>
+          <p class="brand-subtitle">AI Phishing Detection &amp; Prevention POC</p>
+        </div>
+      </div>
+
+      <nav class="main-nav" aria-label="Primary Workspace">
+        <button class="nav-btn active" data-tab="scanner" type="button">Message Scanner</button>
+        <button class="nav-btn" data-tab="url" type="button">URL Dissector</button>
+        <button class="nav-btn" data-tab="inbox" type="button">Live Inbox Demo</button>
+        <button class="nav-btn" data-tab="history" type="button">Scan Log <span id="historyCountBadge" class="pill-count">0</span></button>
+      </nav>
+
+      <div class="topbar-actions">
+        <button id="openSettingsBtn" class="btn-secondary btn-sm" type="button">AI Engine Config</button>
+      </div>
+    </header>
+
+    <section class="hero-status-bar" aria-label="Threat Engine Status">
+      <div class="engine-status-wrap">
+        <span id="engineStatusPill" class="engine-pill">
+          <span class="status-dot" aria-hidden="true"></span>
+          <span id="engineStatusText">Hybrid Local AI Ready</span>
+        </span>
+        <span id="heroTelemetryMeta" class="hero-telemetry-meta">5-Axis NLP Scoring · URL Anatomy · Offline-Ready</span>
+      </div>
+      <div class="hero-capabilities">
+        <span class="cap-chip">Zero-Build Static Core</span>
+        <span class="cap-chip">Brand Spoof Diff</span>
+        <span class="cap-chip">CONNEXION '26 POC</span>
+      </div>
+    </section>
+
+    <div class="print-report-header">
+      <div>
+        <h1>PhishLens Security Incident &amp; Audit Report</h1>
+        <p>PhishLens | Team Anandians, Ananda College | CONNEXION '26</p>
+      </div>
+      <p id="printReportTimestamp" class="mono-text"></p>
+    </div>
+
+    <main class="workspace">
+      <section class="metrics-strip" aria-label="Session Metrics">
+        <div class="metric-card metric-accent">
+          <div class="metric-top">
+            <span class="metric-label">Total Scans</span>
+            <span class="metric-tag">Telemetry</span>
+          </div>
+          <strong id="statTotalScans" class="metric-value">0</strong>
+        </div>
+        <div class="metric-card metric-danger">
+          <div class="metric-top">
+            <span class="metric-label">High-Risk Threats Blocked</span>
+            <span class="metric-tag">Critical</span>
+          </div>
+          <strong id="statHighRisk" class="metric-value text-danger">0</strong>
+        </div>
+        <div class="metric-card metric-warn">
+          <div class="metric-top">
+            <span class="metric-label">Suspicious Flagged</span>
+            <span class="metric-tag">Caution</span>
+          </div>
+          <strong id="statSuspicious" class="metric-value text-warn">0</strong>
+        </div>
+        <div class="metric-card metric-safe">
+          <div class="metric-top">
+            <span class="metric-label">Verified Safe</span>
+            <span class="metric-tag">Cleared</span>
+          </div>
+          <strong id="statSafe" class="metric-value text-safe">0</strong>
+        </div>
+      </section>
+
+      <section id="tab-scanner" class="tab-panel active">
+        <div class="split-grid">
+          <div class="panel-card">
+            <div class="panel-head">
+              <div>
+                <h2>Analyze Email, SMS, or Chat Message</h2>
+                <p class="muted">Paste suspicious text and sender metadata to inspect social engineering cues, spoofed links, and credential traps.</p>
+              </div>
+            </div>
+
+            <div class="preset-bar">
+              <span class="preset-label">Quick test samples:</span>
+              <button class="chip-btn" data-sample="bankSms" type="button">Fake Bank KYC SMS</button>
+              <button class="chip-btn" data-sample="postWhatsapp" type="button">Parcel Customs Trap</button>
+              <button class="chip-btn" data-sample="m365Email" type="button">Spoofed IT Password Email</button>
+              <button class="chip-btn" data-sample="safeSchool" type="button">Legitimate Notice</button>
+            </div>
+
+            <div class="form-row">
+              <div class="field-group">
+                <label for="channelSelect">Channel</label>
+                <select id="channelSelect">
+                  <option value="Email">Email</option>
+                  <option value="SMS">SMS</option>
+                  <option value="WhatsApp / Chat">WhatsApp / Chat</option>
+                </select>
+              </div>
+              <div class="field-group field-grow">
+                <label for="senderInput">Sender Address or Phone (Optional)</label>
+                <input id="senderInput" class="mono-input" type="text" placeholder="e.g. security@combank-lk-verify.xyz or +94 77 000 0000">
+              </div>
+            </div>
+
+            <div class="field-group">
+              <label for="subjectInput">Subject Line (Optional)</label>
+              <input id="subjectInput" type="text" placeholder="e.g. URGENT: Account suspended within 2 hours">
+            </div>
+
+            <div class="field-group">
+              <label for="messageInput">Message Body</label>
+              <textarea id="messageInput" rows="8" placeholder="Paste the full email, SMS, or WhatsApp message here..."></textarea>
+            </div>
+
+            <div class="action-row">
+              <button id="scanMessageBtn" class="btn-primary" type="button">Run AI Threat Analysis</button>
+              <button id="clearMessageBtn" class="btn-ghost" type="button">Clear</button>
+            </div>
+          </div>
+
+          <div class="panel-card results-card" id="messageResultPanel">
+            <div class="empty-state" id="messageEmptyState">
+              <div class="empty-icon">
+                <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9">
+                  <circle cx="11" cy="11" r="8"></circle>
+                  <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+                </svg>
+              </div>
+              <h3>Ready to Inspect</h3>
+              <p class="muted">Select a test sample or paste any message on the left to view the 5-axis threat radar, clickable threat highlights, and defense actions.</p>
+            </div>
+
+            <div id="messageScanLoader" class="scan-loader hidden" aria-live="polite">
+              <div class="scan-loader-top">
+                <span class="scan-loader-title">
+                  <span class="scan-spinner" aria-hidden="true"></span>
+                  Evaluating threat signals &amp; domain telemetry...
+                </span>
+                <span class="mono-text muted">SOC-ENGINE</span>
+              </div>
+              <div class="scan-progress-track">
+                <div class="scan-progress-bar"></div>
+              </div>
+              <div class="scan-shimmer-grid">
+                <div class="scan-shimmer-line"></div>
+                <div class="scan-shimmer-line med"></div>
+                <div class="scan-shimmer-line short"></div>
+              </div>
+            </div>
+
+            <div id="messageResultContent" class="hidden">
+              <div class="verdict-header">
+                <div class="gauge-wrap">
+                  <svg class="risk-gauge" viewBox="0 0 120 120">
+                    <circle class="gauge-track" cx="60" cy="60" r="50"></circle>
+                    <circle id="gaugeProgress" class="gauge-fill" cx="60" cy="60" r="50"></circle>
+                  </svg>
+                  <div class="gauge-center">
+                    <span id="riskScoreValue" class="gauge-number">0</span>
+                    <span class="gauge-unit">/ 100</span>
+                  </div>
+                </div>
+                <div class="verdict-meta">
+                  <span id="verdictBadge" class="verdict-badge">Safe</span>
+                  <h3 id="verdictHeadline">No major phishing signals found</h3>
+                  <p id="verdictSummary" class="muted"></p>
+                  <div id="aiModeTag" class="mode-tag">Local NLP + Heuristic Engine</div>
+                </div>
+              </div>
+
+              <div class="result-block">
+                <h4>5-Axis Threat Radar &amp; Signal Breakdown</h4>
+                <div class="signal-visual-grid">
+                  <div class="radar-wrap">
+                    <svg id="threatRadarSvg" class="threat-radar-svg" viewBox="0 0 310 236" role="img" aria-label="5-Axis Threat Radar Chart"></svg>
+                  </div>
+                  <div id="signalBars" class="signal-bars"></div>
+                </div>
+              </div>
+
+              <div class="result-block">
+                <div class="result-block-head">
+                  <h4>Inline Threat Highlights</h4>
+                  <div class="view-toggle-group" role="group" aria-label="Highlight Display Mode">
+                    <button id="toggleHighlightsBtn" class="toggle-pill active" type="button">Threat Highlights</button>
+                    <button id="toggleRedactedBtn" class="toggle-pill" type="button">Safe Redacted View</button>
+                  </div>
+                </div>
+                <div id="annotatedMessage" class="annotated-box"></div>
+                <p id="highlightHint" class="hl-hint">Click any highlighted phrase to inspect why attackers use that tactic.</p>
+                <div id="tacticCallout" class="tactic-callout hidden" aria-live="polite">
+                  <div class="tactic-callout-head">
+                    <div class="tactic-callout-meta">
+                      <span id="tacticCategoryBadge" class="verdict-badge badge-warn">Tactic</span>
+                      <span id="tacticTokenChip" class="tactic-token-chip"></span>
+                    </div>
+                    <button id="tacticCloseBtn" class="tactic-close-btn" type="button" aria-label="Dismiss tactic callout">&times;</button>
+                  </div>
+                  <p id="tacticExplanation" class="tactic-callout-body"></p>
+                </div>
+              </div>
+
+              <div class="result-block">
+                <h4>Detected Indicators</h4>
+                <ul id="indicatorsList" class="indicator-list"></ul>
+              </div>
+
+              <div id="llmInsightBlock" class="result-block hidden">
+                <h4>Live Gemini Semantic Assessment</h4>
+                <p id="llmInsightText" class="insight-box"></p>
+              </div>
+
+              <div class="result-block">
+                <h4>Recommended Actions</h4>
+                <ul id="defenseList" class="defense-list"></ul>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section id="tab-url" class="tab-panel">
+        <div class="panel-card">
+          <div class="panel-head">
+            <div>
+              <h2>URL &amp; Domain Anatomy Dissector</h2>
+              <p class="muted">Inspect links for lookalike brand spoofing, suspicious top-level domains, URL shorteners, IP hosts, and credential paths.</p>
+            </div>
+          </div>
+
+          <div class="preset-bar">
+            <span class="preset-label">Sample URLs:</span>
+            <button class="chip-btn" data-url="http://combank-lk-kyc-update.xyz/login/verify-otp?id=9912" type="button">Spoofed Bank Domain</button>
+            <button class="chip-btn" data-url="https://paypa1-support.top/login/secure" type="button">PayPal Lookalike Spoof</button>
+            <button class="chip-btn" data-url="https://paypa1-secure.account-check.top/signin" type="button">Typosquatted Subdomain</button>
+            <button class="chip-btn" data-url="http://192.168.45.19/slpost/customs-pay.html" type="button">Raw IP Address Link</button>
+            <button class="chip-btn" data-url="https://www.google.com/intl/en/policies/privacy/" type="button">Legitimate HTTPS Link</button>
+          </div>
+
+          <div class="url-input-row">
+            <input id="urlInput" class="mono-input" type="text" placeholder="Enter a URL to dissect, e.g. https://paypa1-support.top/login/secure">
+            <button id="scanUrlBtn" class="btn-primary" type="button">Inspect URL</button>
+          </div>
+
+          <div id="urlScanLoader" class="scan-loader hidden" aria-live="polite">
+            <div class="scan-loader-top">
+              <span class="scan-loader-title">
+                <span class="scan-spinner" aria-hidden="true"></span>
+                Dissecting host anatomy, homoglyphs &amp; TLD reputation...
+              </span>
+              <span class="mono-text muted">URL-INSPECTOR</span>
+            </div>
+            <div class="scan-progress-track">
+              <div class="scan-progress-bar"></div>
+            </div>
+            <div class="scan-shimmer-grid">
+              <div class="scan-shimmer-line"></div>
+              <div class="scan-shimmer-line short"></div>
+            </div>
+          </div>
+
+          <div id="urlResultContent" class="url-results hidden">
+            <div class="url-summary-banner">
+              <div>
+                <span id="urlVerdictBadge" class="verdict-badge">Safe</span>
+                <h3 id="urlVerdictTitle" class="mono-text">Domain inspection complete</h3>
+              </div>
+              <div class="url-score-pill">Risk Score: <strong id="urlScoreVal">0</strong>/100</div>
+            </div>
+
+            <div class="result-block" style="margin-top:0;">
+              <h4>Protocol &amp; Safety Checks</h4>
+              <div id="urlSafetyChecklist" class="safety-checklist-strip"></div>
+            </div>
+
+            <div id="brandSpoofCard" class="brand-spoof-card hidden">
+              <div class="spoof-card-head">
+                <span class="spoof-card-title">Brand Spoof Visual Diff</span>
+                <span id="spoofBrandBadge" class="verdict-badge badge-danger" style="margin-bottom:0;">Impersonation Detected</span>
+              </div>
+              <div class="spoof-compare-grid">
+                <div class="spoof-domain-box box-danger">
+                  <div class="spoof-box-label">Suspicious Host (Mismatches in Crimson)</div>
+                  <div id="spoofSuspiciousHost" class="spoof-domain-chars"></div>
+                </div>
+                <div class="spoof-vs-pill">VS</div>
+                <div class="spoof-domain-box box-safe">
+                  <div class="spoof-box-label">Legitimate Official Domain</div>
+                  <div id="spoofOfficialDomain" class="spoof-domain-chars"></div>
+                </div>
+              </div>
+              <div id="spoofDiffNotes" class="spoof-diff-notes"></div>
+            </div>
+
+            <div class="anatomy-grid" id="urlAnatomyGrid"></div>
+
+            <div class="result-block">
+              <h4>Security Findings</h4>
+              <ul id="urlFindingsList" class="indicator-list"></ul>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section id="tab-inbox" class="tab-panel">
+        <div class="inbox-layout">
+          <div class="panel-card inbox-list-card">
+            <div class="panel-head">
+              <div>
+                <h2>Simulated Inbox &amp; SMS Feed</h2>
+                <p class="muted">Real-world demonstration showing how PhishLens intercepts threats before a user clicks.</p>
+              </div>
+              <button id="scanAllInboxBtn" class="btn-primary btn-sm" type="button">Auto-Scan All</button>
+            </div>
+            <div id="inboxList" class="inbox-list"></div>
+          </div>
+
+          <div class="panel-card inbox-detail-card">
+            <div id="inboxDetailEmpty" class="empty-state">
+              <h3>Select a Message</h3>
+              <p class="muted">Choose an incoming message on the left to inspect its email auth headers or chat payload, scan it, or open it in Deep Scanner.</p>
+            </div>
+            <div id="inboxDetailView" class="hidden">
+              <div class="inbox-msg-header">
+                <div>
+                  <span id="detailChannel" class="channel-tag">Email</span>
+                  <h3 id="detailSubject" style="margin-top:6px;">Subject</h3>
+                  <p id="detailSender" class="muted mono-text"></p>
+                </div>
+                <span id="detailStatusBadge" class="verdict-badge">Unscanned</span>
+              </div>
+              <div id="detailStructuredView"></div>
+              <div id="detailScanSummary" class="inbox-scan-box hidden"></div>
+              <div class="action-row">
+                <button id="detailScanBtn" class="btn-primary" type="button">Scan With PhishLens AI</button>
+                <button id="detailDeepScanBtn" class="btn-accent-outline" type="button">Send to Deep Scanner</button>
+                <button id="detailQuarantineBtn" class="btn-danger-outline" type="button">Quarantine</button>
+                <button id="detailMarkSafeBtn" class="btn-secondary" type="button">Mark Safe</button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section id="tab-history" class="tab-panel">
+        <div class="panel-card">
+          <div class="panel-head">
+            <div>
+              <h2>Session Scan Log</h2>
+              <p class="muted">All analyzed messages and URLs stored locally in your browser for auditing and incident reporting.</p>
+            </div>
+            <div class="action-row">
+              <button id="printReportBtn" class="btn-secondary btn-sm" type="button">Print / Save PDF Report</button>
+              <button id="exportLogBtn" class="btn-secondary btn-sm" type="button">Export JSON Report</button>
+              <button id="clearLogBtn" class="btn-ghost btn-sm" type="button">Clear Log</button>
+            </div>
+          </div>
+          <div id="historyTableWrap">
+            <table class="data-table">
+              <thead>
+                <tr>
+                  <th>Time</th>
+                  <th>Type</th>
+                  <th>Target Preview</th>
+                  <th>Risk Score</th>
+                  <th>Verdict</th>
+                </tr>
+              </thead>
+              <tbody id="historyTableBody">
+                <tr>
+                  <td colspan="5" class="muted center-cell">No scans recorded yet. Run a message or URL scan to populate the log.</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <footer class="app-footer">
+      <span class="footer-brand">PhishLens | Team Anandians, Ananda College | CONNEXION '26</span>
+      <span class="footer-note">Zero-Build Client-Side SOC Console · Offline NLP &amp; Optional Gemini API</span>
+    </footer>
+  </div>
+
+  <div id="settingsModal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="settingsTitle">
+    <div class="modal-card">
+      <div class="modal-head">
+        <h3 id="settingsTitle">AI Engine Configuration</h3>
+        <button id="closeSettingsBtn" class="icon-close" type="button" aria-label="Close">&times;</button>
+      </div>
+      <p class="muted">PhishLens runs a built-in weighted NLP and URL heuristic engine locally with zero setup. You can optionally connect a Google Gemini API key for live semantic second-opinion analysis.</p>
+      <div class="field-group">
+        <label for="apiKeyInput">Google Gemini API Key (Optional, stored only in local browser session)</label>
+        <input id="apiKeyInput" class="mono-input" type="password" placeholder="AIza...">
+      </div>
+      <div class="action-row">
+        <button id="saveSettingsBtn" class="btn-primary" type="button">Save Configuration</button>
+        <button id="clearApiKeyBtn" class="btn-ghost" type="button">Use Local Engine Only</button>
+      </div>
+    </div>
+  </div>
+
+  <script src="data/rules.js"></script>
+  <script src="data/samples.js"></script>
+  <script src="scripts/urlInspector.js"></script>
+  <script src="scripts/analyzer.js"></script>
+  <script src="scripts/geminiClient.js"></script>
+  <script src="scripts/app.js"></script>
+</body>
+</html>
