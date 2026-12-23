@@ -1,6 +1,6 @@
 (function () {
   const HISTORY_KEY = "phishlens_scan_history";
-  const SCAN_DELAY_MS = 400;
+  const SCAN_DELAY_MS = 350;
 
   let scanHistory = loadHistory();
   let inboxItems = JSON.parse(JSON.stringify(window.PhishLens.INBOX_ITEMS));

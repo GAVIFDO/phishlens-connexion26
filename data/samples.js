@@ -24,6 +24,12 @@ window.PhishLens.SAMPLES = {
     sender: "coordinator@anandacollege.edu.lk",
     subject: "Term Test Timetable Published",
     body: "Dear Students, the updated term test timetable for Grades 12 and 13 has been posted on the main school notice board. Please bring your student ID card to the examination hall 15 minutes before the session begins."
+  },
+  singlishWhatsapp: {
+    channel: "WhatsApp / Chat",
+    sender: "+94 77 482 1903",
+    subject: "Commercial Bank Account Alert",
+    body: "Hello, mama Commercial Bank eken katha karanne. Oyaage account eka block wenna yanawa. Ikmanata kyc update karanna me link eka click karanna http://combank-lk-verify.xyz/otp saha verify karanna otp eka ewanna."
   }
 };
 

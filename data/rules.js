@@ -48,6 +48,17 @@ window.PhishLens.RULES = {
     "click the link below",
     "processing fee"
   ],
+  singlishPhrases: [
+    { phrase: "account eka block", axis: "urgency", severity: "warn", weight: 32, detail: "Uses Romanized Sinhala account-block fear pressure to rush victim action." },
+    { phrase: "otp eka ewanna", axis: "credential", severity: "danger", weight: 42, detail: "Directly asks the victim in Singlish to send their one-time password." },
+    { phrase: "otp eka denna", axis: "credential", severity: "danger", weight: 42, detail: "Directly asks the victim in Singlish to hand over their OTP code." },
+    { phrase: "kyc update karanna", axis: "credential", severity: "danger", weight: 36, detail: "Prompts an urgent KYC update via chat or unverified link in Singlish." },
+    { phrase: "parcel eka hold", axis: "anomaly", severity: "warn", weight: 30, detail: "Uses a held-parcel pretext common in Sri Lankan Singlish delivery scams." },
+    { phrase: "link eka click karanna", axis: "anomaly", severity: "warn", weight: 30, detail: "Pushes the recipient in Singlish to tap an external phishing link immediately." },
+    { phrase: "card details ewanna", axis: "credential", severity: "danger", weight: 42, detail: "Directly requests payment card details in Romanized Sinhala." },
+    { phrase: "prize ekak dinna", axis: "anomaly", severity: "warn", weight: 30, detail: "Uses a fake prize-winning lure in Singlish to entice clicks or payments." },
+    { phrase: "bank eken katha", axis: "impersonation", severity: "danger", weight: 38, detail: "Claims to be contacting from the victim's bank via an unverified channel." }
+  ],
   protectedBrands: [
     { name: "Commercial Bank", tokens: ["commercial bank", "combank", "com bank"], domains: ["combank.lk", "commercialbank.lk"] },
     { name: "Sampath Bank", tokens: ["sampath bank", "sampath", "vishwa"], domains: ["sampath.lk"] },
@@ -74,6 +85,7 @@ window.PhishLens.RULES = {
     credential: "Requests for OTP codes, passwords, CVV, or KYC updates aim to bypass multi-factor security and capture high-value authentication secrets directly.",
     lure: "Prize claims and small unexpected parcel or processing fees exploit curiosity and loss aversion to funnel victims into fraudulent payment forms.",
     link: "Embedded links route victims away from official portals to attacker-controlled lookalike domains, URL shorteners, or raw IP credential harvesters.",
-    greeting: "Impersonal generic greetings are a hallmark of mass-dispatched phishing kits that lack verified customer profile metadata."
+    greeting: "Impersonal generic greetings are a hallmark of mass-dispatched phishing kits that lack verified customer profile metadata.",
+    singlish: "Local scammers in Sri Lanka often write in Romanized Sinhala (Singlish) to bypass English-only spam filters and build false familiarity."
   }
 };

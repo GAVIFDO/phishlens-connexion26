@@ -107,7 +107,7 @@
   width: 0%;
   border-radius: 999px;
   background: linear-gradient(90deg, #0ea5e9, #38bdf8);
-  animation: scanProgress 0.4s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+  animation: scanProgress 0.35s cubic-bezier(0.22, 1, 0.36, 1) forwards;
 }
 
 .scan-shimmer-grid {
@@ -119,9 +119,9 @@
 .scan-shimmer-line {
   height: 14px;
   border-radius: 6px;
-  background: linear-gradient(90deg, #0f172a 20%, #1e293b 50%, #0f172a 80%);
+  background: linear-gradient(90deg, #0c1322 20%, #1e293b 50%, #0c1322 80%);
   background-size: 200% 100%;
-  animation: shimmerSweep 0.8s linear infinite;
+  animation: shimmerSweep 0.7s linear infinite;
 }
 
 .scan-shimmer-line.short {
@@ -439,11 +439,11 @@
 
 .tactic-callout {
   margin-top: 10px;
-  background-color: #0b1426;
+  background-color: #091122;
   border: 1px solid rgba(56, 189, 248, 0.35);
   border-left: 3px solid var(--accent-primary);
-  border-radius: 8px;
-  padding: 12px 14px;
+  border-radius: 10px;
+  padding: 10px 14px;
   display: flex;
   flex-direction: column;
   gap: 6px;

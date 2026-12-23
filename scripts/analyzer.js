@@ -101,7 +101,7 @@ window.PhishLens = window.PhishLens || {};
   }
 
   function buildRedactedHtml(body, suspiciousUrls) {
-    const sensitiveRequestRegex = /\b(enter\s+your\s+otp|share\s+(the\s+)?otp|6-digit\s+code|card\s+number|credit\s+card|debit\s+card|cvv|pin\s+number|bank\s+credentials|confirm\s+password|reset\s+your\s+password|update\s+kyc|re-verify\s+kyc|sign\s+in\s+to\s+avoid|log\s+in\s+below|pay\s+by\s+card)\b/i;
+    const sensitiveRequestRegex = /\b(enter\s+your\s+otp|share\s+(the\s+)?otp|otp\s+eka\s+(ewanna|denna)|6-digit\s+code|card\s+number|card\s+details\s+ewanna|credit\s+card|debit\s+card|cvv|pin\s+number|bank\s+credentials|confirm\s+password|reset\s+your\s+password|update\s+kyc|re-verify\s+kyc|kyc\s+update\s+karanna|sign\s+in\s+to\s+avoid|log\s+in\s+below|pay\s+by\s+card)\b/i;
     let redactionCount = 0;
 
     function maskUrlsInText(text) {
@@ -247,6 +247,37 @@ window.PhishLens = window.PhishLens || {};
       });
     }
 
+    const singlishMatches = [];
+    (rules.singlishPhrases || []).forEach(function (entry) {
+      if (combined.includes(entry.phrase)) {
+        singlishMatches.push(entry);
+        if (entry.axis === "urgency") {
+          urgencyScore += entry.weight;
+        } else if (entry.axis === "credential") {
+          credentialScore += entry.weight;
+        } else if (entry.axis === "impersonation") {
+          impersonationScore += entry.weight;
+        } else {
+          anomalyScore += entry.weight;
+        }
+        highlights.push({
+          token: entry.phrase,
+          label: "Local Singlish Scam Cue",
+          category: "Local Singlish Scam Cue",
+          severity: entry.severity,
+          tactic: entry.detail + " " + rules.tacticExplanations.singlish
+        });
+      }
+    });
+    if (singlishMatches.length > 0) {
+      const matchedList = singlishMatches.map(function (m) { return "'" + m.phrase + "'"; }).join(", ");
+      indicators.push({
+        category: "Local Singlish Scam Cue",
+        detail: "Detected Romanized Sinhala phishing phrase(s): " + matchedList + ".",
+        severity: singlishMatches.some(function (m) { return m.severity === "danger"; }) ? "danger" : "warn"
+      });
+    }
+
     const urls = extractUrls(body);
     const suspiciousUrls = [];
     let worstUrl = null;
@@ -355,7 +386,10 @@ window.PhishLens = window.PhishLens || {};
       Math.max(
         weightedScore,
         linkScore >= 75 && credentialScore >= 30 ? 88 : weightedScore,
-        impersonationScore >= 45 && linkScore >= 50 ? 84 : weightedScore
+        impersonationScore >= 45 && linkScore >= 50 ? 84 : weightedScore,
+        singlishMatches.length >= 2 && credentialScore >= 30 ? 74 : weightedScore,
+        singlishMatches.length === 1 && credentialScore >= 34 ? 42 : weightedScore,
+        impersonationScore >= 35 && credentialScore >= 35 ? 72 : weightedScore
       )
     );
 
