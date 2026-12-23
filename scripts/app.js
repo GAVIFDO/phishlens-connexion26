@@ -1213,6 +1213,22 @@
       saveHistory();
     });
 
+    const archModal = document.getElementById("archModal");
+    document.getElementById("openArchBtn").addEventListener("click", function () {
+      archModal.classList.remove("hidden");
+    });
+    document.getElementById("closeArchBtn").addEventListener("click", function () {
+      archModal.classList.add("hidden");
+    });
+    document.getElementById("doneArchBtn").addEventListener("click", function () {
+      archModal.classList.add("hidden");
+    });
+    archModal.addEventListener("click", function (e) {
+      if (e.target === archModal) {
+        archModal.classList.add("hidden");
+      }
+    });
+
     const modal = document.getElementById("settingsModal");
     document.getElementById("openSettingsBtn").addEventListener("click", function () {
       document.getElementById("apiKeyInput").value = window.PhishLens.geminiClient.getApiKey();
@@ -1223,6 +1239,12 @@
     });
     modal.addEventListener("click", function (e) {
       if (e.target === modal) {
+        modal.classList.add("hidden");
+      }
+    });
+    document.addEventListener("keydown", function (e) {
+      if (e.key === "Escape") {
+        archModal.classList.add("hidden");
         modal.classList.add("hidden");
       }
     });

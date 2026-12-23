@@ -539,6 +539,20 @@ input:focus, select:focus, textarea:focus {
   font-size: 0.74rem;
 }
 
+@media (max-width: 1180px) {
+  .topbar {
+    justify-content: center;
+  }
+  .brand-group {
+    margin-right: auto;
+  }
+  .main-nav {
+    order: 3;
+    width: 100%;
+    justify-content: center;
+  }
+}
+
 @media (max-width: 1024px) {
   .split-grid, .inbox-layout {
     grid-template-columns: 1fr;

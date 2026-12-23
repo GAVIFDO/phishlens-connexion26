@@ -35,6 +35,7 @@
       </nav>
 
       <div class="topbar-actions">
+        <button id="openArchBtn" class="btn-accent-outline btn-sm" type="button">How It Works</button>
         <button id="openSettingsBtn" class="btn-secondary btn-sm" type="button">AI Engine Config</button>
       </div>
     </header>
@@ -472,6 +473,76 @@
       <span class="footer-brand">PhishLens | Team Anandians, Ananda College | CONNEXION '26</span>
       <span class="footer-note">Zero-Build Client-Side SOC Console · Offline NLP &amp; Optional Gemini API</span>
     </footer>
+  </div>
+
+  <div id="archModal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="archTitle">
+    <div class="modal-card modal-wide">
+      <div class="modal-head">
+        <div>
+          <span class="brand-poc-tag" style="margin-bottom:6px;display:inline-block;">Hybrid Detection Pipeline</span>
+          <h3 id="archTitle">How PhishLens Works</h3>
+        </div>
+        <button id="closeArchBtn" class="icon-close" type="button" aria-label="Close">&times;</button>
+      </div>
+      <p class="muted">PhishLens executes a four-stage client-side security pipeline so threats are scored instantaneously offline, with an optional cloud AI second opinion.</p>
+
+      <div class="arch-flow">
+        <div class="arch-stage">
+          <div class="arch-stage-num">STAGE 01</div>
+          <h4>Input Parser</h4>
+          <p>Normalizes Email, SMS, and WhatsApp payloads, extracts sender domains, strips trailing punctuation from URLs, and prepares clean tokens in memory.</p>
+          <span class="arch-stage-tag">Client-Side · Zero Upload</span>
+        </div>
+
+        <div class="arch-arrow" aria-hidden="true">
+          <span class="arrow-h">&rarr;</span>
+          <span class="arrow-v">&darr;</span>
+        </div>
+
+        <div class="arch-stage">
+          <div class="arch-stage-num">STAGE 02</div>
+          <h4>5-Vector NLP + Singlish &amp; URL Dissector</h4>
+          <p>Scores English urgency, credential, lure, and impersonation cues plus 9 Singlish scam phrases alongside homoglyph-aware Levenshtein domain analysis.</p>
+          <span class="arch-stage-tag">Heuristic + Edit Distance</span>
+        </div>
+
+        <div class="arch-arrow" aria-hidden="true">
+          <span class="arrow-h">&rarr;</span>
+          <span class="arrow-v">&darr;</span>
+        </div>
+
+        <div class="arch-stage">
+          <div class="arch-stage-num">STAGE 03</div>
+          <h4>Risk Fusion</h4>
+          <p>Combines weighted vectors with deterministic high-risk floors, plots the 5-axis Threat Radar, highlights clickable tactics, and generates Safe Redacted View.</p>
+          <span class="arch-stage-tag">0–100 Verdict Engine</span>
+        </div>
+
+        <div class="arch-arrow" aria-hidden="true">
+          <span class="arrow-h">&rarr;</span>
+          <span class="arrow-v">&darr;</span>
+        </div>
+
+        <div class="arch-stage arch-stage-optional">
+          <div class="arch-stage-num">STAGE 04</div>
+          <h4>Optional Gemini Layer</h4>
+          <p>If an API key is configured in AI Engine Config, sends a compact review prompt to Gemini 2.0 Flash for a 2-sentence semantic second opinion.</p>
+          <span class="arch-stage-tag">Optional · Graceful Fallback</span>
+        </div>
+      </div>
+
+      <div class="arch-weights-strip">
+        <span class="cap-chip">Link Risk: 27%</span>
+        <span class="cap-chip">Credential / OTP: 25%</span>
+        <span class="cap-chip">Brand Spoof: 20%</span>
+        <span class="cap-chip">Urgency: 18%</span>
+        <span class="cap-chip">Lure &amp; Anomalies: 10%</span>
+      </div>
+
+      <div class="action-row" style="justify-content:flex-end;">
+        <button id="doneArchBtn" class="btn-primary btn-sm" type="button">Got It</button>
+      </div>
+    </div>
   </div>
 
   <div id="settingsModal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="settingsTitle">
