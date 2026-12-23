@@ -294,10 +294,10 @@ window.PhishLens = window.PhishLens || {};
         anatomy: [],
         brandSpoof: null,
         safetyChecks: [
-          { label: "HTTPS Encryption", status: "danger", detail: "Malformed URL" },
-          { label: "Domain Format", status: "danger", detail: "Invalid Host" },
+          { label: "HTTPS", status: "danger", detail: "Malformed URL" },
+          { label: "Host Format", status: "danger", detail: "Invalid Host" },
           { label: "TLD Reputation", status: "warn", detail: "Unparsed" },
-          { label: "Redirect / Shortener", status: "warn", detail: "Unparsed" },
+          { label: "Shortener Check", status: "warn", detail: "Unparsed" },
           { label: "Brand Match", status: "warn", detail: "Unverified" }
         ]
       };
@@ -488,12 +488,12 @@ window.PhishLens = window.PhishLens || {};
 
     const safetyChecks = [
       {
-        label: "HTTPS Encryption",
+        label: "HTTPS",
         status: protocol === "https" ? "safe" : "warn",
         detail: protocol === "https" ? "Encrypted (TLS)" : "Unencrypted HTTP"
       },
       {
-        label: "Domain Format",
+        label: "Host Format",
         status: formatStatus,
         detail: formatDetail
       },
@@ -503,7 +503,7 @@ window.PhishLens = window.PhishLens || {};
         detail: isIpAddress ? "No TLD (IP Host)" : (hasSuspiciousTld ? "High-Risk (." + tld + ")" : "Standard (." + tld + ")")
       },
       {
-        label: "Redirect / Shortener",
+        label: "Shortener Check",
         status: (hasEmbeddedAt || isShortener) ? "danger" : "safe",
         detail: hasEmbeddedAt ? "Embedded @ Redirect" : (isShortener ? "Shortener (" + rootDomain + ")" : "Direct Destination")
       },

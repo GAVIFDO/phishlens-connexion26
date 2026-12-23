@@ -9,6 +9,10 @@
   let currentHighlightMode = "highlights";
   let messageScanSeq = 0;
   let urlScanSeq = 0;
+  const trainingRounds = window.PhishLens.TRAINING_ROUNDS || [];
+  let trainingIndex = 0;
+  let trainingResults = [];
+  let trainingAnsweredCurrent = false;
 
   function loadHistory() {
     try {
@@ -860,6 +864,203 @@
     });
   }
 
+  function renderTrainingProgress() {
+    const track = document.getElementById("trainingProgressTrack");
+    track.innerHTML = "";
+    trainingRounds.forEach(function (round, idx) {
+      const seg = document.createElement("div");
+      let cls = "training-step-seg";
+      if (trainingResults[idx]) {
+        cls += trainingResults[idx].correct ? " seg-correct" : " seg-wrong";
+      } else if (idx === trainingIndex && trainingIndex < trainingRounds.length) {
+        cls += " seg-active";
+      }
+      seg.className = cls;
+      track.appendChild(seg);
+    });
+  }
+
+  function updateTrainingHud() {
+    const correctCount = trainingResults.filter(function (r) { return r && r.correct; }).length;
+    const total = trainingRounds.length;
+    document.getElementById("trainingScoreVal").textContent = correctCount + " / " + total;
+    const roundDisplay = Math.min(trainingIndex + 1, total);
+    document.getElementById("trainingRoundLabel").textContent =
+      trainingIndex >= total ? "Completed" : "Round " + roundDisplay + " of " + total;
+    renderTrainingProgress();
+  }
+
+  function renderTrainingRound() {
+    const roundView = document.getElementById("trainingRoundView");
+    const completeView = document.getElementById("trainingCompleteView");
+    const total = trainingRounds.length;
+
+    updateTrainingHud();
+
+    if (trainingIndex >= total) {
+      roundView.classList.add("hidden");
+      completeView.classList.remove("hidden");
+      const correctCount = trainingResults.filter(function (r) { return r && r.correct; }).length;
+      const accuracy = total > 0 ? Math.round((correctCount / total) * 100) : 0;
+      const badge = document.getElementById("trainFinalTierBadge");
+      let tier = "Keep Practicing";
+      let badgeCls = "verdict-badge badge-warn";
+      let summary = "Review the PhishLens AI indicators below and replay to sharpen your threat detection instincts.";
+      if (correctCount === total) {
+        tier = "SOC Analyst Tier";
+        badgeCls = "verdict-badge badge-safe";
+        summary = "Perfect score. You caught every Sri Lankan and global phishing cue without a single false positive.";
+      } else if (correctCount >= 3) {
+        tier = "Threat Aware";
+        badgeCls = "verdict-badge badge-safe";
+        summary = "Solid awareness. Check any missed indicators below to spot subtle domain and sender tricks faster.";
+      }
+      badge.className = badgeCls;
+      badge.textContent = tier;
+      document.getElementById("trainFinalHeading").textContent = "Spot the Phish Complete";
+      document.getElementById("trainFinalSummary").textContent = summary;
+      document.getElementById("trainFinalScoreNum").textContent = correctCount + " / " + total;
+      document.getElementById("trainFinalAccuracy").textContent = accuracy + "% Accuracy";
+
+      const list = document.getElementById("trainSummaryList");
+      list.innerHTML = "";
+      trainingRounds.forEach(function (round, idx) {
+        const res = trainingResults[idx];
+        const row = document.createElement("div");
+        row.className = "training-summary-item";
+
+        const left = document.createElement("div");
+        left.className = "training-summary-item-left";
+        const num = document.createElement("span");
+        num.className = "mono-text muted";
+        num.textContent = "#" + (idx + 1);
+        const ch = document.createElement("span");
+        ch.className = channelTagClass(round.channel);
+        ch.textContent = round.channel;
+        const subj = document.createElement("strong");
+        subj.textContent = round.subject;
+        left.appendChild(num);
+        left.appendChild(ch);
+        left.appendChild(subj);
+
+        const right = document.createElement("div");
+        right.style.display = "flex";
+        right.style.alignItems = "center";
+        right.style.gap = "8px";
+        const aiTag = document.createElement("span");
+        aiTag.className = "mono-text muted";
+        aiTag.textContent = "AI " + res.aiScore + "/100";
+        const outcome = document.createElement("span");
+        outcome.className = "verdict-badge " + (res.correct ? "badge-safe" : "badge-danger");
+        outcome.style.marginBottom = "0";
+        outcome.textContent = res.correct ? "Correct" : "Missed (" + (round.answer === "phishing" ? "Phishing" : "Safe") + ")";
+        right.appendChild(aiTag);
+        right.appendChild(outcome);
+
+        row.appendChild(left);
+        row.appendChild(right);
+        list.appendChild(row);
+      });
+      return;
+    }
+
+    roundView.classList.remove("hidden");
+    completeView.classList.add("hidden");
+    trainingAnsweredCurrent = false;
+
+    const round = trainingRounds[trainingIndex];
+    const chTag = document.getElementById("trainChannelTag");
+    chTag.textContent = round.channel;
+    chTag.className = channelTagClass(round.channel);
+    document.getElementById("trainSubject").textContent = round.subject;
+    document.getElementById("trainSender").textContent = "From: " + round.sender;
+
+    const authStrip = document.getElementById("trainAuthStrip");
+    authStrip.innerHTML = "";
+    if (round.channel === "Email" && round.auth) {
+      authStrip.classList.remove("hidden");
+      [
+        { name: "SPF", status: round.auth.spf },
+        { name: "DKIM", status: round.auth.dkim },
+        { name: "DMARC", status: round.auth.dmarc }
+      ].forEach(function (proto) {
+        const pill = document.createElement("span");
+        pill.className = authPillClass(proto.status);
+        pill.textContent = proto.name + ": " + proto.status.toUpperCase();
+        authStrip.appendChild(pill);
+      });
+    } else {
+      authStrip.classList.add("hidden");
+    }
+
+    const bodyEl = document.getElementById("trainMessageBody");
+    bodyEl.innerHTML = formatBodyWithUrlSpans(round.body);
+
+    document.getElementById("trainPhishBtn").disabled = false;
+    document.getElementById("trainSafeBtn").disabled = false;
+    document.getElementById("trainingFeedbackBox").classList.add("hidden");
+    document.getElementById("trainNextBtn").textContent =
+      trainingIndex === total - 1 ? "View Final Score" : "Next Round";
+  }
+
+  function submitTrainingAnswer(choice) {
+    if (trainingAnsweredCurrent || trainingIndex >= trainingRounds.length) {
+      return;
+    }
+    trainingAnsweredCurrent = true;
+
+    const round = trainingRounds[trainingIndex];
+    const report = window.PhishLens.analyzer.analyzeMessage(round);
+    const isCorrect = choice === round.answer;
+
+    trainingResults[trainingIndex] = {
+      choice: choice,
+      correct: isCorrect,
+      aiScore: report.score,
+      verdict: report.verdict
+    };
+
+    document.getElementById("trainPhishBtn").disabled = true;
+    document.getElementById("trainSafeBtn").disabled = true;
+    document.getElementById("trainMessageBody").innerHTML = report.annotatedHtml;
+
+    const fbBox = document.getElementById("trainingFeedbackBox");
+    fbBox.classList.remove("hidden", "feedback-correct", "feedback-wrong");
+    fbBox.classList.add(isCorrect ? "feedback-correct" : "feedback-wrong");
+
+    const fbBadge = document.getElementById("trainFeedbackBadge");
+    fbBadge.className = "verdict-badge " + (isCorrect ? "badge-safe" : "badge-danger");
+    fbBadge.style.marginBottom = "0";
+    fbBadge.textContent = isCorrect
+      ? "Correct — " + (round.answer === "phishing" ? "Phishing Threat" : "Legitimate")
+      : "Incorrect — Actually " + (round.answer === "phishing" ? "Phishing Threat" : "Legitimate");
+
+    document.getElementById("trainAiScoreTag").textContent =
+      "PhishLens AI: " + report.score + "/100 (" + report.verdict + ")";
+    document.getElementById("trainFeedbackTip").textContent = round.tip;
+
+    const indList = document.getElementById("trainFeedbackIndicators");
+    indList.innerHTML = "";
+    report.indicators.forEach(function (ind) {
+      const li = document.createElement("li");
+      const cat = document.createElement("span");
+      cat.className = "indicator-cat";
+      cat.textContent = ind.category + ":";
+      li.appendChild(cat);
+      li.appendChild(document.createTextNode(ind.detail));
+      indList.appendChild(li);
+    });
+
+    updateTrainingHud();
+  }
+
+  function resetTraining() {
+    trainingIndex = 0;
+    trainingResults = [];
+    trainingAnsweredCurrent = false;
+    renderTrainingRound();
+  }
+
   function bindEvents() {
     document.querySelectorAll(".nav-btn").forEach(function (btn) {
       btn.addEventListener("click", function () {
@@ -1036,6 +1237,19 @@
       updateEngineStatus();
       modal.classList.add("hidden");
     });
+
+    document.getElementById("trainPhishBtn").addEventListener("click", function () {
+      submitTrainingAnswer("phishing");
+    });
+    document.getElementById("trainSafeBtn").addEventListener("click", function () {
+      submitTrainingAnswer("safe");
+    });
+    document.getElementById("trainNextBtn").addEventListener("click", function () {
+      trainingIndex += 1;
+      renderTrainingRound();
+    });
+    document.getElementById("trainRestartBtn").addEventListener("click", resetTraining);
+    document.getElementById("trainResetTopBtn").addEventListener("click", resetTraining);
   }
 
   bindEvents();
@@ -1043,4 +1257,5 @@
   renderInbox();
   renderHistory();
   renderStats();
+  renderTrainingRound();
 })();

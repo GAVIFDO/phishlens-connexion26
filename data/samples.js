@@ -53,7 +53,7 @@ window.PhishLens.INBOX_ITEMS = [
     returnPath: "bounce-9482@relay-mailer.top",
     subject: "Immediate Action Required: Unusual Activity",
     time: "09:05 PM",
-    auth: { spf: "Fail", dkim: "None", dmarc: "Fail" },
+    auth: { spf: "Fail", dkim: "Fail", dmarc: "Fail" },
     body: "We noticed an unusual transaction on your PayPal account. Log in below to verify your account and confirm password details immediately: https://paypa1-support.top/login/secure",
     status: "Unscanned",
     analysis: null
@@ -92,5 +92,62 @@ window.PhishLens.INBOX_ITEMS = [
     body: "Sri Lanka Post: Your parcel could not be delivered due to unpaid delivery fee. Update your address and card number here: http://192.168.45.19/slpost/customs-pay.html",
     status: "Unscanned",
     analysis: null
+  }
+];
+
+window.PhishLens.TRAINING_ROUNDS = [
+  {
+    id: "round-1",
+    channel: "SMS",
+    sender: "BOC-ALERT",
+    subject: "Bank of Ceylon KYC Alert",
+    answer: "phishing",
+    body: "Mama Bank of Ceylon eken katha karanne. Oyaage account eka block wei, ikmanata kyc update karanna link eka click karanna http://boc-lk-kyc-update.xyz/otp saha otp eka ewanna.",
+    tip: "Official banks never send Singlish SMS messages asking you to tap an .xyz link or send your OTP."
+  },
+  {
+    id: "round-2",
+    channel: "Email",
+    sender: "library@anandacollege.edu.lk",
+    recipient: "student@anandacollege.edu.lk",
+    returnPath: "library@anandacollege.edu.lk",
+    subject: "Library Book Return Reminder",
+    auth: { spf: "Pass", dkim: "Pass", dmarc: "Pass" },
+    answer: "safe",
+    body: "Dear Student, please return the borrowed physics reference book to the main school library counter before Friday during interval hours. No online login or payment is required.",
+    tip: "Authentic .edu.lk sender, SPF/DKIM/DMARC all pass, no suspicious links, and no urgent threat or OTP request."
+  },
+  {
+    id: "round-3",
+    channel: "Email",
+    sender: "helpdesk@paypa1-support.top",
+    recipient: "user@workspace.lk",
+    returnPath: "bounce@relay-mail.top",
+    subject: "Final Warning: Account Suspended",
+    auth: { spf: "Fail", dkim: "Fail", dmarc: "Fail" },
+    answer: "phishing",
+    body: "Dear Customer, unauthorized login detected on your PayPal account. Verify your account within 2 hours and confirm password details to avoid suspended permanently access: https://paypa1-support.top/login/secure",
+    tip: "Replaces 'l' with '1' in PayPal on a high-risk .top domain, fails SPF/DKIM/DMARC, and enforces a 2-hour panic deadline."
+  },
+  {
+    id: "round-4",
+    channel: "WhatsApp / Chat",
+    sender: "+94 74 519 8821",
+    subject: "Sri Lanka Post Parcel Hold",
+    answer: "phishing",
+    body: "Sri Lanka Post Notice: Your unclaimed parcel LK441920 is held at Colombo hub. Pay a small Rs. 350 customs fee within 24 hours by card number and CVV: https://slpost-delivery-pay.click/customs",
+    tip: "Personal mobile numbers never collect official customs fees, and legitimate couriers never ask for card numbers and CVV over WhatsApp links."
+  },
+  {
+    id: "round-5",
+    channel: "Email",
+    sender: "noreply@github.com",
+    recipient: "team.anandians@anandacollege.edu.lk",
+    returnPath: "noreply@github.com",
+    subject: "Repository Visibility Confirmed",
+    auth: { spf: "Pass", dkim: "Pass", dmarc: "Pass" },
+    answer: "safe",
+    body: "Hello Team Anandians, your repository phishlens-connexion26 visibility was confirmed as Public by your account owner. If you recognize this activity inside your settings, no further action is needed.",
+    tip: "Official github.com sender with passing SPF/DKIM/DMARC headers, no risky links, and zero credential harvesting pressure."
   }
 ];

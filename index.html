@@ -31,6 +31,7 @@
         <button class="nav-btn" data-tab="url" type="button">URL Dissector</button>
         <button class="nav-btn" data-tab="inbox" type="button">Live Inbox Demo</button>
         <button class="nav-btn" data-tab="history" type="button">Scan Log <span id="historyCountBadge" class="pill-count">0</span></button>
+        <button class="nav-btn" data-tab="training" type="button">Phish Training</button>
       </nav>
 
       <div class="topbar-actions">
@@ -300,7 +301,7 @@
 
             <div id="brandSpoofCard" class="brand-spoof-card hidden">
               <div class="spoof-card-head">
-                <span class="spoof-card-title">Brand Spoof Visual Diff</span>
+                <span class="spoof-card-title">Domain Spoof Diff</span>
                 <span id="spoofBrandBadge" class="verdict-badge badge-danger" style="margin-bottom:0;">Impersonation Detected</span>
               </div>
               <div class="spoof-compare-grid">
@@ -397,6 +398,71 @@
                 </tr>
               </tbody>
             </table>
+          </div>
+        </div>
+      </section>
+
+      <section id="tab-training" class="tab-panel">
+        <div class="panel-card">
+          <div class="panel-head">
+            <div>
+              <h2>Spot the Phish — Interactive Challenge</h2>
+              <p class="muted">Test your instincts on 5 realistic Sri Lankan and global scenarios. PhishLens AI reveals exact red flags after each answer.</p>
+            </div>
+            <div class="training-hud">
+              <span id="trainingRoundLabel" class="training-pill">Round 1 of 5</span>
+              <span id="trainingScorePill" class="training-pill pill-score">Score: <strong id="trainingScoreVal">0 / 5</strong></span>
+              <button id="trainResetTopBtn" class="btn-ghost btn-sm" type="button">Reset</button>
+            </div>
+          </div>
+
+          <div id="trainingProgressTrack" class="training-progress-track" aria-label="Training Progress"></div>
+
+          <div id="trainingRoundView" class="training-stage">
+            <div class="training-msg-card">
+              <div class="training-msg-top">
+                <div class="training-msg-meta">
+                  <span id="trainChannelTag" class="channel-tag">SMS</span>
+                  <h3 id="trainSubject">Subject</h3>
+                </div>
+                <span id="trainSender" class="mono-text muted"></span>
+              </div>
+              <div id="trainAuthStrip" class="email-auth-strip hidden"></div>
+              <div id="trainMessageBody" class="training-msg-body"></div>
+            </div>
+
+            <div id="trainingDecisionRow" class="training-decision-row">
+              <button id="trainPhishBtn" class="btn-danger-solid" type="button">Phishing Threat</button>
+              <button id="trainSafeBtn" class="btn-safe-solid" type="button">Legitimate</button>
+            </div>
+
+            <div id="trainingFeedbackBox" class="training-feedback hidden" aria-live="polite">
+              <div class="training-feedback-head">
+                <div class="training-feedback-badges">
+                  <span id="trainFeedbackBadge" class="verdict-badge">Result</span>
+                  <span id="trainAiScoreTag" class="mono-text muted"></span>
+                </div>
+                <button id="trainNextBtn" class="btn-primary btn-sm" type="button">Next Round</button>
+              </div>
+              <p id="trainFeedbackTip" class="training-feedback-tip"></p>
+              <ul id="trainFeedbackIndicators" class="indicator-list"></ul>
+            </div>
+          </div>
+
+          <div id="trainingCompleteView" class="training-complete hidden">
+            <div class="training-complete-head">
+              <span id="trainFinalTierBadge" class="verdict-badge badge-safe">Analyst Ready</span>
+              <h3 id="trainFinalHeading">Training Complete</h3>
+              <p id="trainFinalSummary" class="muted"></p>
+              <div class="training-final-score">
+                <strong id="trainFinalScoreNum">0 / 5</strong>
+                <span id="trainFinalAccuracy" class="mono-text muted">0% Accuracy</span>
+              </div>
+            </div>
+            <div id="trainSummaryList" class="training-summary-list"></div>
+            <div class="action-row" style="justify-content:center;margin-top:18px;">
+              <button id="trainRestartBtn" class="btn-primary" type="button">Restart Challenge</button>
+            </div>
           </div>
         </div>
       </section>
